@@ -9,6 +9,9 @@
 <meta property="og:title" content="Funzo Coffee">
 <meta property="og:description" content="قهوة وحلويات. شوف المنيو.">
 <script>document.documentElement.className += ' js'</script>
+<!-- Vercel Web Analytics: same-origin, deferred, no cookies. Loads after first paint. -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <style>
   :root{
     --bg:#FFFFFF;
@@ -536,7 +539,7 @@
       <h4>تواصل</h4>
       <ul>
         <li>للطلب: <a href="tel:{{PHONE_RAW}}"><b><bdi dir="ltr">{{PHONE}}</bdi></b></a></li>
-        <li>Wi-Fi: <b>{{WIFI}}</b></li>
+        <!--WIFI--><li>Wi-Fi: <b>{{WIFI}}</b></li><!--/WIFI-->
       </ul>
     </div>
     <p class="credit">Powered by <a href="{{TAYEL_URL}}" rel="noopener">Tayel AI Labs</a></p>

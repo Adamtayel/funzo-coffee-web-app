@@ -1,8 +1,7 @@
 /**
  * Funzo — rebuild the website when the menu sheet changes.
  *
- * Optional — the GitHub Action in .github/workflows already keeps the site in
- * sync every ~5 minutes. This makes it ~1–2 minutes. Setup:
+ * This is how sheet edits reach the website (~1–2 minutes). Setup:
  *   1. Vercel > Project Settings > Git > Deploy Hooks > create one on `main`.
  *   2. Sheet > Extensions > Apps Script > replace Code.gs with this file,
  *      paste the hook URL into DEPLOY_HOOK below, Save.

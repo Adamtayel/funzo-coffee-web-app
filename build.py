@@ -26,15 +26,17 @@ from datetime import date
 # ---------------------------------------------------------------- config
 
 CAFE_NAME = "Funzo"
-WIFI = "funzo2026"
+# Empty hides the Wi-Fi line on both pages. Only put the real password here:
+# the earlier placeholder was being shown to customers as if it were real.
+WIFI = ""
 PHONE = "011 5709 7578"
 PHONE_RAW = "+201157097578"
 TAYEL_URL = "https://tayel.net"
 
-# Where each page lives. Absolute, since home.funzo.cc and menu.funzo.cc are
-# different hosts — a relative link from one would point at itself, not the
-# other. vercel.json rewrites "/" to "/menu" specifically for the
-# menu.funzo.cc host, so MENU_URL alone reaches the menu.
+# Where each page lives. Absolute, since funzo.cc and menu.funzo.cc are
+# different hosts: a relative link from one would point at itself, not the
+# other. vercel.json redirects "/" to "/menu" for the menu.funzo.cc host,
+# so MENU_URL alone reaches the menu.
 HOME_URL = "https://funzo.cc"
 MENU_URL = "https://menu.funzo.cc"
 SITE_URL = HOME_URL
@@ -286,6 +288,8 @@ def render_categories(sections):
 def fill(template, output, values):
     with open(template, encoding="utf-8") as f:
         page = f.read()
+    if not WIFI:
+        page = re.sub(r"<!--WIFI-->.*?<!--/WIFI-->", "", page, flags=re.S)
     for key, value in values.items():
         page = page.replace(key, value)
 

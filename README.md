@@ -58,44 +58,30 @@ git push -u origin main
    Enable it for Production, Preview and Development.
 4. Deploy.
 
-The menu lives at `/menu`. `/` redirects there until a homepage exists.
+The homepage is `funzo.cc`; the menu is `menu.funzo.cc` (redirects to `/menu`).
 
 > If the build fails with `python3: command not found`, change `buildCommand`
 > in `vercel.json` to `python build.py`.
 
 ## 4. Rebuild on edit
 
-[`.github/workflows/sync-prices.yml`](.github/workflows/sync-prices.yml)
-checks the sheet every 5 minutes. When anything changed, it validates the
-sheet with `build.py` and commits the new `menu.csv`; that push triggers a
-normal Vercel deploy. Nothing to install in Google, no deploy hook.
-
-One-time setup: GitHub → repo → Settings → Secrets and variables → Actions →
-New repository secret → name `SHEET_CSV_URL`, value = the published CSV link.
-
-Expect a price edit to be live in roughly 5–15 minutes (GitHub runs scheduled
-jobs every 5 minutes at best, sometimes later under load; Google also takes a
-few minutes to republish the CSV). Run it immediately from the repo's Actions
-tab → *Sync prices from Google Sheet* → *Run workflow*.
+[`apps-script.js`](apps-script.js) runs inside the sheet. When the owner
+edits a cell it waits until he stops typing, then calls a Vercel deploy hook
+twice (~1 minute and ~6 minutes later, because Google republishes the CSV a
+few minutes after an edit). The sheet also gets a menu, **الموقع → حدّث
+الموقع دلوقتي**, that rebuilds immediately. Setup steps are in the comment at
+the top of that file. Installed and confirmed working since October 2026
+(the 19 Oct 2026 rebuild came from a sheet edit, with no commit that day).
 
 Things to know:
-- A broken sheet (fewer than `MIN_ITEMS` rows) fails the workflow and commits
-  nothing — the live menu stays. GitHub emails the repo owner on failure.
-- Every price change becomes a commit, so `git log -- menu.csv` is the price
-  history.
-- GitHub pauses scheduled workflows after 60 days with no commits. Price
-  changes count as commits, so this only bites if nothing changes for two
-  months; re-enable it from the Actions tab.
-- Free on a public repo. On a private repo, a 5-minute schedule uses more
-  than the free 2,000 Actions minutes/month — switch the cron to `*/30` or
-  use the Apps Script option below.
+- The deploy hook URL lives only inside the sheet's Apps Script, never in
+  this repo: anyone holding it can trigger builds.
+- A broken sheet (fewer than `MIN_ITEMS` rows) fails the Vercel build and
+  the previous menu stays live.
 - `build.py` cache-busts the CSV fetch, so Google's 5-minute CDN cache never
   serves Vercel an old price.
-
-**Optional, faster (~1–2 min):** [`apps-script.js`](apps-script.js) runs
-inside the sheet and fires a Vercel deploy hook when the owner edits. Setup
-steps are in the comment at the top of that file; it needs someone logged
-into the owner's Google account and Vercel. Both mechanisms can run at once.
+- An earlier GitHub Action that polled the sheet was removed: GitHub only ran
+  it every few hours, and it disabled itself after 60 days without commits.
 
 To check it worked: the menu footer shows "آخر تحديث للأسعار" with the date
 of the last build, and Vercel → Deployments lists each rebuild.
